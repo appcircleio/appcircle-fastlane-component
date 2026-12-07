@@ -1,14 +1,16 @@
 require 'open3'
-require 'os'
+begin
+	require 'os'
+rescue LoadError
+	# Allows test/test_main.rb to load this file without the os gem installed.
+end
 
 def get_env_variable(key)
 	return (ENV[key] == nil || ENV[key] == "") ? nil : ENV[key]
 end
 
-ac_fastlane_lane = get_env_variable("AC_FASTLANE_LANE") || abort('Missing fastlane lane parameter.')
-ac_working_dir = get_env_variable("AC_FASTLANE_DIR") || abort('Missing fastlane directory parameter.')
-
 def runCommand(command)
+	raise "runCommand requires a non-empty command string, got #{command.inspect}" if command.nil? || command.to_s.strip.empty?
 	puts "@@[command] #{command}"
 	status = nil
 	stdout_str = nil
@@ -26,6 +28,11 @@ def runCommand(command)
 		raise stderr_str
 	end
 end
+
+if __FILE__ == $PROGRAM_NAME
+
+ac_fastlane_lane = get_env_variable("AC_FASTLANE_LANE") || abort('Missing fastlane lane parameter.')
+ac_working_dir = get_env_variable("AC_FASTLANE_DIR") || abort('Missing fastlane directory parameter.')
 
 Dir.chdir("#{ac_working_dir}")
 
@@ -51,3 +58,5 @@ else
 end
 
 exit 0
+
+end # if __FILE__ == $PROGRAM_NAME
